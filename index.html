@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Monitor de Produção</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="body" style="background: green;">
+
+  <div class="counters">
+    <div class="counter">
+      <div>NOK</div>
+      <div id="nokCount">0</div>
+    </div>
+
+    <div class="counter">
+      <div>OK</div>
+      <div id="okCount">0</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="status" class="status">PRODUÇÃO NORMAL</div>
+  </div>
+
+  <div class="timer">
+    Tempo desde última requisição: <span id="timer">0</span>s
+  </div>
+
+  <script>
+    let timer = 0;
+
+    const okEl = document.getElementById('okCount');
+    const nokEl = document.getElementById('nokCount');
+    const statusEl = document.getElementById('status');
+    const bodyEl = document.getElementById('body');
+    const timerEl = document.getElementById('timer');
+
+    // Cronômetro
+    setInterval(() => {
+      timer++;
+      timerEl.innerText = timer;
+    }, 1000);
+
+    function setOK() {
+      bodyEl.style.background = 'green';
+      statusEl.innerText = 'PRODUÇÃO NORMAL';
+      resetTimer();
+    }
+
+    function setNOK() {
+      bodyEl.style.background = 'red';
+      statusEl.innerText = 'PEÇA COM DEFEITO';
+      resetTimer();
+    }
+
+    function resetTimer() {
+      timer = 0;
+      timerEl.innerText = 0;
+    }
+
+    // ==============================
+    // 🔥 CONSULTA TODOS OS ENDPOINTS
+    // ==============================
+
+    async function atualizarTela() {
+      try {
+        // Busca status geral (OK/NOK)
+        const statusRes = await fetch('http://localhost:3000/status');
+        const statusData = await statusRes.json();
+
+        // Busca contador OK
+        const okRes = await fetch('http://localhost:3000/count-ok');
+        const okData = await okRes.json();
+
+        // Busca contador NOK
+        const nokRes = await fetch('http://localhost:3000/count-nok');
+        const nokData = await nokRes.json();
+
+        // Atualiza contadores
+        okEl.innerText = okData.count;
+        nokEl.innerText = nokData.count;
+
+        // Atualiza status visual
+        if (statusData.status === 'OK') {
+          setOK();
+        } else {
+          setNOK();
+        }
+
+      } catch (error) {
+        console.error('Erro ao buscar dados:', error);
+      }
+    }
+
+    async function esperarUpdate() {
+      try {
+        await fetch('http://localhost:3000/esperar-update');
+
+        // 🔥 chegou nova requisição real
+        await atualizarTela();
+        resetTimer();
+
+        // começa a esperar de novo
+        esperarUpdate();
+
+      } catch (error) {
+        console.error('Erro no long polling:', error);
+
+        // tenta de novo em caso de erro
+        setTimeout(esperarUpdate, 2000);
+      }
+    }
+
+    esperarUpdate();
+
+
+
+  </script>
+</body>
+</html>

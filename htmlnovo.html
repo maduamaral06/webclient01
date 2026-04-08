@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Monitor de Produção</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="body" style="background: green;">
+
+  <div class="counters">
+    <div class="counter">
+      <div>NOK</div>
+      <div id="nokCount">0</div>
+    </div>
+
+    <div class="counter">
+      <div>OK</div>
+      <div id="okCount">0</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="status" class="status">PRODUÇÃO NORMAL</div>
+  </div>
+
+  <div class="timer">
+    Tempo desde última requisição: <span id="timer">0</span>s
+  </div>
+
+  <script>
+    let timer = 0;
+
+    const okEl = document.getElementById('okCount');
+    const nokEl = document.getElementById('nokCount');
+    const statusEl = document.getElementById('status');
+    const bodyEl = document.getElementById('body');
+    const timerEl = document.getElementById('timer');
+
+    // ==========================
+    // ⏱️ TIMER
+    // ==========================
+    setInterval(() => {
+      timer++;
+      timerEl.innerText = timer;
+    }, 1000);
+
+    function resetTimer() {
+      timer = 0;
+      timerEl.innerText = 0;
+    }
+
+    // ==========================
+    // 🎨 ATUALIZA TELA
+    // ==========================
+    function atualizarTela(data) {
+      okEl.innerText = data.countOk;
+      nokEl.innerText = data.countNok;
+
+      if (data.status === "OK") {
+        bodyEl.style.background = "green";
+        statusEl.innerText = "PRODUÇÃO NORMAL";
+      } else {
+        bodyEl.style.background = "red";
+        statusEl.innerText = "PEÇA COM DEFEITO";
+      }
+    }
+
+    // ==========================
+    // ⏳ LONG POLLING
+    // ==========================
+    async function esperarUpdate() {
+      try {
+        const res = await fetch('http://localhost:3000/esperar-update');
+        const data = await res.json();
+
+        // 🔥 chegou nova atualização REAL
+        atualizarTela(data);
+        resetTimer();
+
+        // continua esperando
+        esperarUpdate();
+
+      } catch (error) {
+        console.error('Erro no long polling:', error);
+
+        // tenta novamente se falhar
+        setTimeout(esperarUpdate, 2000);
+      }
+    }
+
+    // inicia
+    esperarUpdate();
+  </script>
+</body>
+</html>

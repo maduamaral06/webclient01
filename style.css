@@ -1,0 +1,45 @@
+ body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      transition: background 0.3s;
+    }
+
+    .container {
+      text-align: center;
+      width: 100%;
+    }
+
+    .status {
+      font-size: 60px;
+      font-weight: bold;
+    }
+
+    .counters {
+      position: absolute;
+      top: 50%;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      transform: translateY(-50%);
+      padding: 0 40px;
+      font-size: 40px;
+    }
+
+    .counter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .timer {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      text-align: center;
+      font-size: 30px;
+    }
